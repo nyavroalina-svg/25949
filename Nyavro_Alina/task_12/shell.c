@@ -1,116 +1,49 @@
+#include <sys/types.h>
 #include <stdio.h>
-#include <ctype.h>
-#include <string.h>
+#include <unistd.h>
+#include <sys/wait.h>
 #include "shell.h"
-static char *blankskip(register char *);
 
-int parseline(char *line)
+char *infile, *outfile, *appfile;
+struct command cmds[MAXCMDS];
+char bkgrnd;
+
+int main(int argc, char *argv[])
 {
-    int nargs, ncmds;
-    register char *s;
-    char aflg = 0;
-    int rval;
     register int i;
-    static char delim[] = " \t|&<>;\n";
+    char line[1024];      /*  allow large command lines  */
+    int ncmds;
+    char prompt[50];      /* shell prompt */
 
-    /* initialize  */
-    bkgrnd = nargs = ncmds = rval = 0;
-    s = line;
-    infile = outfile = appfile = (char *) NULL;
-    cmds[0].cmdargs[0] = (char *) NULL;
-    for (i = 0; i < MAXCMDS; i++)
-        cmds[i].cmdflag = 0;
+    /* PLACE SIGNAL CODE HERE */
 
-    while (*s) {        /* until line has been parsed */
-        s = blankskip(s);       /*  skip white space */
-        if (!*s) break; /*  done with line */
+    sprintf(prompt, "[%s] ", argv[0]);
 
-        /*  handle <, >, |, &, and ;  */
-        switch(*s) {
-        case '&':
-            ++bkgrnd;
-            *s++ = '\0';
-            break;
-        case '>':
-            if (*(s+1) == '>') {
-                ++aflg;
-                *s++ = '\0';
+    while (promptline(prompt, line, sizeof(line)) > 0) {    /* until eof  */
+        if ((ncmds = parseline(line)) <= 0)
+            continue;   /* read next line */
+#ifdef DEBUG
+        {
+            int i, j;
+            for (i = 0; i < ncmds; i++) {
+                for (j = 0; cmds[i].cmdargs[j] != (char *) NULL; j++)
+                    fprintf(stderr, "cmd[%d].cmdargs[%d] = %s\n",
+                            i, j, cmds[i].cmdargs[j]);
+                fprintf(stderr, "cmds[%d].cmdflag = %o\n", i,
+                        cmds[i].cmdflag);
             }
-            *s++ = '\0';
-            s = blankskip(s);
-            if (!*s) {
-                fprintf(stderr, "syntax error\n");
-                return(-1);
-            }
-
-            if (aflg)
-                appfile = s;
-            else
-                outfile = s;
-            s = strpbrk(s, delim);
-            if (isspace(*s))
-                *s++ = '\0';
-            break;
-        case '<':
-            *s++ = '\0';
-            s = blankskip(s);
-            if (!*s) {
-                fprintf(stderr, "syntax error\n");
-                return(-1);
-            }
-            infile = s;
-            s = strpbrk(s, delim);
-            if (isspace(*s))
-                *s++ = '\0';
-            break;
-        case '|':
-            if (nargs == 0) {
-                fprintf(stderr, "syntax error\n");
-                return(-1);
-            }
-            cmds[ncmds++].cmdflag |= OUTPIP;
-            cmds[ncmds].cmdflag |= INPIP;
-            *s++ = '\0';
-            nargs = 0;
-            break;
-        case ';':
-            *s++ = '\0';
-            ++ncmds;
-            nargs = 0;
-            break;
-        default:
-            /*  a command argument  */
-            if (nargs == 0) /* next command */
-                rval = ncmds+1;
-            cmds[ncmds].cmdargs[nargs++] = s;
-            cmds[ncmds].cmdargs[nargs] = (char *) NULL;
-            s = strpbrk(s, delim);
-            if (isspace(*s))
-                *s++ = '\0';
-            break;
-        }  /*  close switch  */
-    }  /* close while  */
-
-    /*  error check  */
-
-    /*
-     *  The only errors that will be checked for are
-     *  no command on the right side of a pipe
-     *  no command to the left of a pipe is checked above
-     */
-    if (cmds[ncmds-1].cmdflag & OUTPIP) {
-        if (nargs == 0) {
-            fprintf(stderr, "syntax error\n");
-            return(-1);
         }
-    }
+#endif
 
-    return(rval);
+        for (i = 0; i < ncmds; i++) {
+
+            /*  FORK AND EXECUTE  */
+
+        }
+
+    }  /* close while */
+
+    return 0;
 }
 
-static char *
-blankskip(register char *s)
-{
-    while (isspace(*s) && *s) ++s;
-    return(s);
-}
+/* PLACE SIGNAL CODE HERE */
