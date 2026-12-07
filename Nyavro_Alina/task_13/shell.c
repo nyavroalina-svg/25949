@@ -28,7 +28,7 @@ int main(int argc, char *argv[])
             int i, j;
             for (i = 0; i < ncmds; i++) {
                 for (j = 0; cmds[i].cmdargs[j] != (char *) NULL; j++)
-                    fprintf(stderr, "cmd[%d].cmdargs[%d] = %s\n",
+                    fprintf(stderr, "cmds[%d].cmdargs[%d] = %s\n",
                             i, j, cmds[i].cmdargs[j]);
                 fprintf(stderr, "cmds[%d].cmdflag = %o\n", i,
                         cmds[i].cmdflag);
