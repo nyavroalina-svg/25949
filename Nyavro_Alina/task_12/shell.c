@@ -32,6 +32,15 @@ int main(int argc, char *argv[])
                 fprintf(stderr, "cmds[%d].cmdflag = %o\n", i,
                         cmds[i].cmdflag);
             }
+            /* --- ДОБАВЛЕННЫЙ БЛОК --- */
+            if (infile)
+                fprintf(stderr, "infile  = %s\n", infile);
+            if (outfile)
+                fprintf(stderr, "outfile = %s\n", outfile);
+            if (appfile)
+                fprintf(stderr, "appfile = %s\n", appfile);
+            fprintf(stderr, "bkgrnd = %d\n", bkgrnd);
+            /* ------------------------ */
         }
 #endif
 
