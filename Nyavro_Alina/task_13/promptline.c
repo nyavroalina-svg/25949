@@ -3,25 +3,40 @@
 #include <string.h>
 #include "shell.h"
 
+
 int promptline(char *prompt, char *line, int sizline)
 {
     int n = 0;
+    int r;
 
     write(1, prompt, strlen(prompt));
-    while (1) {
-        n += read(0, (line + n), sizline-n);
-        *(line+n) = '\0';
-        /*
-         *  check to see if command line extends onto
-         *  next line.  If so, append next line to command line
-         */
 
-        if (*(line+n-2) == '\\' && *(line+n-1) == '\n') {
-            *(line+n) = ' ';
-            *(line+n-1) = ' ';
-            *(line+n-2) = ' ';
-            continue;   /*  read next line  */
+    while (n < sizline - 1) {
+        r = read(0, line + n, sizline - n - 1);
+
+        if (r <= 0) {
+            if (r == 0)
+                return n;
+
+            perror("read");
+            return -1;
         }
-        return(n);      /* all done */
+
+        n += r;
+        line[n] = '\0';
+
+        if (n >= 2 &&
+            line[n-2] == '\\' &&
+            line[n-1] == '\n') {
+
+            line[n-2] = ' ';
+            line[n-1] = ' ';
+            continue;
+        }
+
+        return n;
     }
+
+    line[n] = '\0';
+    return n;
 }
