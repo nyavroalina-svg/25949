@@ -189,7 +189,7 @@ int main(void) {
     }
 
     // Неблокирующий слушающий сокет
-    int flags = fcntl(server_fd, F_GETFL, 0);
+    int flags = fcntl(server_fd, F_GETFL, 0);  
 
     if (flags < 0 ||
         fcntl(server_fd, F_SETFL, flags | O_NONBLOCK) < 0) {
