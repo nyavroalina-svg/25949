@@ -9,14 +9,14 @@ int promptline(char *prompt, char *line, int sizline)
     int n = 0;
     int r;
 
-    /* Вывод приглашения */
+    //Вывод приглашения
     write(1, prompt, strlen(prompt));
 
     while (n < sizline - 1) {
 
         r = read(0, line + n, sizline - n - 1);
 
-        /* Обработка EOF и ошибок чтения */
+        //Обработка EOF и ошибок чтения
         if (r <= 0) {
 
             if (r == 0)
@@ -29,9 +29,8 @@ int promptline(char *prompt, char *line, int sizline)
         n += r;
         line[n] = '\0';
 
-        /*
-         * Проверка продолжения команды
-         * при наличии обратного слеша
+        /* Проверка продолжения команды
+           при наличии обратного слеша
          */
         if (n >= 2 &&
             line[n-2] == '\\' &&
