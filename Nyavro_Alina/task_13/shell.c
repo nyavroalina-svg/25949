@@ -8,7 +8,7 @@
 #include <string.h>
 #include "shell.h"
 
-/* Глобальные переменные */
+//Глобальные переменные 
 char *infile, *outfile, *appfile;
 struct command cmds[MAXCMDS];
 char bkgrnd;
@@ -22,13 +22,13 @@ int main(int argc, char *argv[])
 
     /* PLACE SIGNAL CODE HERE */
 
-    /* Формирование приглашения */
+    //Формирование приглашения
     sprintf(prompt, "[%s] ", argv[0]);
 
-    /* Главный цикл shell */
+    //Главный цикл shell
     while (promptline(prompt, line, sizeof(line)) > 0) {
 
-        /* Разбор введённой строки */
+        //Разбор введённой строки
         if ((ncmds = parseline(line)) <= 0)
             continue;
 
@@ -36,7 +36,7 @@ int main(int argc, char *argv[])
         {
             int i, j;
 
-            /* Вывод аргументов команд */
+            //Вывод аргументов команд 
             for (i = 0; i < ncmds; i++) {
 
                 for (j = 0;
@@ -53,7 +53,7 @@ int main(int argc, char *argv[])
                         i, cmds[i].cmdflag);
             }
 
-            /* Вывод перенаправлений */
+            //Вывод перенаправлений
             if (infile)
                 fprintf(stderr, "infile  = %s\n", infile);
 
@@ -67,7 +67,7 @@ int main(int argc, char *argv[])
         }
 #endif
 
-        /* Выполнение команд */
+        //Выполнение команд
         for (i = 0; i < ncmds; i++) {
             pid_t pid;
             pid_t result;
@@ -75,13 +75,13 @@ int main(int argc, char *argv[])
 
             pid = fork();
 
-            /* Ошибка создания процесса */
+            //Ошибка создания процесса 
             if (pid < 0) {
                 perror("fork");
                 continue;
             }
 
-            /* Дочерний процесс */
+            //Дочерний процесс 
             if (pid == 0) {
 
                 execvp(cmds[i].cmdargs[0],
@@ -91,7 +91,7 @@ int main(int argc, char *argv[])
                 _exit(127);
             }
 
-            /* Родительский процесс ожидает завершения */
+            //Родительский процесс ожидает завершения
             do {
                 result = waitpid(pid, &status, 0);
             } while (result == -1 && errno == EINTR);
@@ -101,7 +101,7 @@ int main(int argc, char *argv[])
                 continue;
             }
 
-            /* Проверка кода завершения */
+            //Проверка кода завершения 
             if (WIFEXITED(status)) {
 
                 int exit_code = WEXITSTATUS(status);
@@ -113,7 +113,7 @@ int main(int argc, char *argv[])
                 }
             }
 
-            /* Проверка завершения сигналом */
+            //Проверка завершения сигналом
             else if (WIFSIGNALED(status)) {
 
                 fprintf(stderr,
@@ -121,7 +121,7 @@ int main(int argc, char *argv[])
             }
         }
 
-    } /* Конец главного цикла */
+    } 
 
     return 0;
 }
